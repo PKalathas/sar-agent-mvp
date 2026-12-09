@@ -29,15 +29,16 @@ try:
     MINIO_AVAILABLE = True
 except ImportError:
     MINIO_AVAILABLE = False
-    logging.warning("minio not available. Install with: pip install minio")
+    logging.getLogger(__name__).warning("minio not available. Install with: pip install minio")
 
 # Additional imports for enhanced person analysis
 try:
     import face_recognition
-    FACE_RECOGNITION_AVAILABLE = True
+    FACE_RECOGNITION_AVAILABLE = all(callable(getattr(face_recognition, name, None))
+                                     for name in ["load_image_file", "face_locations", "face_encodings"])
 except ImportError:
     FACE_RECOGNITION_AVAILABLE = False
-    logging.warning("face_recognition not available. Install with: pip install face-recognition")
+    logging.getLogger(__name__).warning("face_recognition not available. Install with: pip install face-recognition")
 
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
 IMAGE_INPUT_DIR = os.getenv("IMAGE_INPUT_DIR", "input_images")
@@ -537,9 +538,11 @@ def safe_analyze_image(image_path: str) -> Dict[str, Any]:
                     continue
         
         # Add overall person count to the analysis
-        result = {"detections": detections}
+        result = {"detections": detections, "person_analysis": {
+            "total_people": person_count, "faces_detected": 0, "face_encodings": []
+        }}
         
-        if person_count > 0:
+        if person_count > 0 and FACE_RECOGNITION_AVAILABLE:
             try:
                 # Analyze faces for all people
                 faces = analyze_faces(image_path)

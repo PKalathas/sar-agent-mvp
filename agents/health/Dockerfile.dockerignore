@@ -1,0 +1,7 @@
+**
+!agents/
+!agents/health/
+!agents/health/**
+!agents/base_agent.py
+**/.env*
+**/*.env

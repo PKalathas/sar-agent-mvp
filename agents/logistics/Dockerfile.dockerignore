@@ -1,0 +1,11 @@
+# Only the logistics code and public sample inventory enter this build context.
+**
+!agents/
+!agents/logistics/
+!agents/logistics/**
+!agents/base_agent.py
+!data/
+!data/inventory_equipment.csv
+!data/inventory_personnel.csv
+**/.env*
+**/*.env

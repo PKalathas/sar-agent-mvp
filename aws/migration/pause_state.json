@@ -1,0 +1,18 @@
+{
+  "status": "available_component_tests_complete_remaining_deferred",
+  "active_migration_processes": false,
+  "active_local_test_containers": false,
+  "aws_verification_tasks_last_observed": "STOPPED",
+  "retain_aws_images_and_configuration": true,
+  "next_action": "Resume deferred agents when the requested Gemini key and probability knowledge-graph file are available.",
+  "photo_result": "runs/20261120T071620Z-a7a360-photo_analysis-local/result.json",
+  "pending_by_user_request": [
+    "history",
+    "command_agent",
+    "cluemeister"
+  ],
+  "pending_dependency": [
+    "api_gateway"
+  ],
+  "photo_aws_result": "runs/20261120T072101Z-photo_analysis-aws/verification.json"
+}

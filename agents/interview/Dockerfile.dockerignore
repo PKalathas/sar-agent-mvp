@@ -1,0 +1,11 @@
+**
+!agents/
+!agents/interview/
+!agents/interview/**
+!agents/base_agent.py
+!security/
+!security/__init__.py
+!security/defenses/
+!security/defenses/**
+**/.env*
+**/*.env

@@ -1,0 +1,26 @@
+{
+  "date_local": "2026-11-18",
+  "timezone": "America/Los_Angeles",
+  "cli_version": "2.41.1",
+  "cli_path": "/Users/amanrajhans/.local/bin/aws",
+  "profile": "intellisar",
+  "project": "509608278374",
+  "selected_region": "us-east-2",
+  "toolkit_service_region": "us-east-1",
+  "installed_skill_count": 25,
+  "automatic_updates": false,
+  "help_level": "MEDIUM",
+  "credentials_verified": true,
+  "mcp_handshake_verified": true,
+  "remote_documentation_search_verified": true,
+  "mcp_profile_environment": {
+    "AWS_MCP_PROXY_PROFILES": "intellisar"
+  },
+  "project_rules_root": "/Users/amanrajhans/Documents/ChatGPT/Intellisar",
+  "ai_tools_configured": [
+    "Codex",
+    "Claude Code",
+    "Cursor",
+    "Kiro"
+  ]
+}

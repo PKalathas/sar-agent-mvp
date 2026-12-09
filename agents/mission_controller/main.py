@@ -59,7 +59,12 @@ class MissionController:
     def parse_mission(self, raw_data: Dict) -> Optional[Dict[str, Any]]:
         """Parse and validate mission data."""
         try:
-            parsed = parse_message_from_stream(raw_data)
+            decoded = {
+                key.decode() if isinstance(key, bytes) else key:
+                value.decode() if isinstance(value, bytes) else value
+                for key, value in raw_data.items()
+            }
+            parsed = parse_message_from_stream(decoded)
             if parsed and hasattr(parsed, 'payload'):
                 return parsed.payload
             elif isinstance(parsed, dict):
@@ -107,6 +112,7 @@ class MissionController:
             "person": mission.get("person", {}),
             "witnesses": mission.get("witnesses", []),
             "interview_notes": mission.get("interview_notes", ""),
+            "transcript_text": mission.get("interview_notes", ""),
             "timestamp": datetime.utcnow().isoformat() + "Z"
         }
     
@@ -184,7 +190,7 @@ class MissionController:
         """Process new messages from mission.new stream."""
         try:
             # Read new messages (non-blocking with timeout)
-            messages = self.bus._client.xread(
+            messages = self.bus.client.xread(
                 {INPUT_STREAM: self.last_id},
                 count=10,
                 block=5000  # 5 second timeout

@@ -1,0 +1,10 @@
+**
+!agents/
+!agents/photo_analysis/
+!agents/photo_analysis/*.py
+!agents/base_agent.py
+!aws/
+!aws/migration/
+!aws/migration/assets/
+!aws/migration/assets/yolov8m.pt
+!aws/migration/assets/bus.jpg

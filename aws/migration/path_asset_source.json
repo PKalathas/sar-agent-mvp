@@ -1,0 +1,11 @@
+{
+  "source": "https://raw.githubusercontent.com/gboeing/osmnx/af346c03401c3f6960ae84617061fa5108533183/tests/input_data/West-Oakland.osm.bz2",
+  "git_blob_sha1": "8cf84a8abccdf84f110ecf315654c68c77f9b496",
+  "compressed_sha256": "92efe9ed4f803961e1b552d0e769fc10703814efa827e9a6fb013004e00bbeae",
+  "osm_sha256": "28a757ccf9d938429da32966f330166ba3e6321dd52a1bfaf683984945994c71",
+  "center": {
+    "lat": 37.807702,
+    "lon": -122.300784
+  },
+  "attribution": "OpenStreetMap contributors; fixture distributed in the OSMnx project test suite."
+}

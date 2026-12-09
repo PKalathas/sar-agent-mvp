@@ -37,17 +37,32 @@ logging.basicConfig(
 )
 logger = logging.getLogger(AGENT_NAME)
 
+# Operators can select their own Overpass service when the public default is busy.
+if os.getenv("OVERPASS_URL"):
+    ox.settings.overpass_url = os.environ["OVERPASS_URL"]
+ox.settings.requests_timeout = int(os.getenv("OSM_REQUEST_TIMEOUT_SECONDS", "180"))
+
 
 def build_graph_from_lkp(lat: float, lon: float,
                           radius_km: float = GRAPH_RADIUS_KM) -> ox.graph:
-    """Download OSM walk network centered on LKP, add elevation if available."""
-    logger.info(f"Downloading OSM graph ({radius_km} km radius) for ({lat:.5f}, {lon:.5f})...")
-    graph = ox.graph_from_point(
-        (lat, lon),
-        dist=radius_km * 1000,
-        network_type="walk",
-        simplify=True,
-    )
+    """Load a configured OSM XML extract or download a walk network around LKP."""
+    graph_file = os.getenv("OSM_GRAPH_FILE")
+    if graph_file:
+        logger.info(f"Loading preloaded OSM graph from {graph_file}")
+        graph = ox.graph_from_xml(graph_file, bidirectional=True, simplify=True)
+        nearest = snap_to_graph(graph, lat, lon)
+        node = graph.nodes[nearest]
+        distance = ox.distance.great_circle(lat, lon, float(node["y"]), float(node["x"]))
+        if distance > radius_km * 1000:
+            raise ValueError("Last-known position is outside the preloaded graph coverage")
+        graph = ox.truncate.truncate_graph_dist(graph, nearest, radius_km * 1000)
+        graph.graph["intellisar_source"] = "preloaded_osm"
+    else:
+        logger.info(f"Downloading OSM graph ({radius_km} km radius) for ({lat:.5f}, {lon:.5f})...")
+        graph = ox.graph_from_point(
+            (lat, lon), dist=radius_km * 1000, network_type="walk", simplify=True,
+        )
+        graph.graph["intellisar_source"] = "overpass"
 
     try:
         graph = ox.elevation.add_node_elevations_google(graph)
@@ -125,6 +140,7 @@ def run_path_analysis(bus: RedisBus, task_id: Optional[str],
                 "p95": profile.search_radius_km[3],
             },
             "n_simulations": n_simulations,
+            "graph_source": graph.graph["intellisar_source"],
             "probability_points": top_points,
             "summary": llm_summary,
         }
@@ -274,6 +290,9 @@ def analyze(req: PathRequest):
             session_id=req.session_id,
             turn_id=req.turn_id,
         )
+        if payload is None:
+            return JSONResponse({"agent": AGENT_NAME, "status": "error",
+                                 "error": "Path analysis failed; see the correlated dead-letter message"}, status_code=500)
         return {"agent": AGENT_NAME, "status": "success", "result": payload}
     except Exception as e:
         logger.error(f"HTTP /analyze error: {e}")

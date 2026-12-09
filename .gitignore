@@ -134,3 +134,7 @@ agents/history/data
 *.svg
 frontend/.next/
 *.pt
+
+# Local and AWS migration evidence (retained locally).
+aws/migration/runs/
+aws/migration/assets/

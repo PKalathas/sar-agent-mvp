@@ -1,0 +1,11 @@
+**
+!agents/
+!agents/path_analysis/
+!agents/path_analysis/**
+!agents/base_agent.py
+!aws/
+!aws/migration/
+!aws/migration/assets/
+!aws/migration/assets/West-Oakland.osm
+**/.env*
+**/*.env

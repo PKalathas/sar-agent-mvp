@@ -1,0 +1,154 @@
+{
+  "repository": "https://github.com/PKalathas/sar-agent-mvp",
+  "source_branch": "dev",
+  "source_commit": "02237d1e8b60b760ca043d5de00b7e20c166b6ed",
+  "working_branch": "codex/aws-agent-migration",
+  "aws_profile": "intellisar",
+  "aws_project": "509608278374",
+  "aws_region": "us-east-2",
+  "agents": [
+    {
+      "name": "weather",
+      "status": "previous_aws_test_reported_in_user_handoff",
+      "evidence": "Previous test logs were not retained; not rerun in this session."
+    },
+    {
+      "name": "logistics",
+      "status": "local_and_aws_verified",
+      "dependencies": [
+        "Redis",
+        "public sample inventory CSVs"
+      ],
+      "local_evidence": "runs/20261119T021810Z-4ba967-logistics-local/result.json",
+      "aws_evidence": "runs/20261119T022525Z-logistics-aws/",
+      "aws_verification": "runs/20261119T022525Z-logistics-aws/verification.json",
+      "aws_task_status": "STOPPED",
+      "temporary_resource_cleanup": "retained_by_user_request"
+    },
+    {
+      "name": "health",
+      "status": "local_and_aws_mock_messaging_verified",
+      "dependencies": [
+        "Redis",
+        "Gemini API key for live model test"
+      ],
+      "note": "Without a key the agent returns a deterministic mock; that is a messaging test only.",
+      "test_mode": "mock_model",
+      "local_evidence": "runs/20261119T023327Z-f1dacd-health-local/result.json",
+      "aws_evidence": "runs/20261119T023423Z-health-aws/verification.json",
+      "aws_task_status": "STOPPED"
+    },
+    {
+      "name": "path_analysis",
+      "status": "local_and_aws_preloaded_map_simulation_verified",
+      "dependencies": [
+        "Redis",
+        "OSM XML extract or a live Overpass endpoint",
+        "Gemini key for an optional model summary"
+      ],
+      "note": "AWS simulation and HTTP/Redis tests passed with the public OSMnx West Oakland fixture and the built-in text summary. Live Overpass requests hit capacity errors/timeouts.",
+      "first_attempt": "runs/20261119T023849Z-b5a6c6-path_analysis-local/result.json",
+      "first_attempt_failure": "Public Overpass endpoint returned HTTP 502 at capacity; no AWS deployment attempted.",
+      "local_evidence": "runs/20261119T030417Z-9821b8-path_analysis-local/result.json",
+      "aws_evidence": "runs/20261119T030519Z-path_analysis-aws/verification.json",
+      "alternative_attempt": "runs/20261119T025126Z-72e06a-path_analysis-local/result.json",
+      "alternative_failure": "Alternative public endpoint timed out during its status request.",
+      "aws_task_status": "STOPPED",
+      "test_mode": "preloaded_osm_simulation_fallback_summary",
+      "live_map_aws_failure_evidence": "runs/20261119T024344Z-path_analysis-aws/",
+      "live_map_aws_failure": "Public Overpass endpoint returned HTTP 502 at capacity; task stopped and logs archived."
+    },
+    {
+      "name": "interview",
+      "status": "local_and_aws_builtin_heuristics_verified",
+      "dependencies": [
+        "Redis",
+        "synthetic interview fixture",
+        "Gemini API key for live model test"
+      ],
+      "note": "Without a key the agent uses fallback heuristics.",
+      "local_evidence": "runs/20261119T025916Z-228656-interview-local/result.json",
+      "aws_evidence": "runs/20261119T030048Z-interview-aws/verification.json",
+      "aws_task_status": "STOPPED"
+    },
+    {
+      "name": "photo_analysis",
+      "status": "local_and_aws_real_yolo_inference_verified",
+      "dependencies": [
+        "Redis",
+        "YOLOv8 model weights",
+        "test image",
+        "MinIO for object-storage workflow"
+      ],
+      "note": "Real YOLOv8m detected a bus and four people through Redis and HTTP locally and on AWS. People counts, task storage, and request correlation passed. MinIO, optional face recognition, and image defenses were not tested.",
+      "local_evidence": "runs/20261120T071620Z-a7a360-photo_analysis-local/result.json",
+      "test_mode": "real_yolov8m_public_fixture",
+      "aws_evidence": "runs/20261120T072101Z-photo_analysis-aws/verification.json",
+      "aws_task_status": "STOPPED",
+      "temporary_resource_cleanup": "retained_by_user_request",
+      "fixes": [
+        "Removed the stale PhotoAnalysisAgent package import and loaded supported exports lazily.",
+        "Reported people counts even when no faces are detected, and checked optional face-library API availability."
+      ]
+    },
+    {
+      "name": "history",
+      "status": "pending_by_user_request_no_gemini_key",
+      "dependencies": [
+        "Redis",
+        "Gemini API key",
+        "populated Qdrant collection",
+        "sentence-transformer model",
+        "ISRID vectorizer artifacts"
+      ],
+      "note": "Startup exits without GOOGLE_API_KEY. Historical data files and a vectorizer exist in the repository, but no case dataset has been uploaded during these migration tests.",
+      "user_decision": "No key yet; leave those agents pending."
+    },
+    {
+      "name": "mission_controller",
+      "status": "local_and_aws_routing_verified",
+      "dependencies": [
+        "Redis",
+        "synthetic mission routing fixture"
+      ],
+      "note": "Fixed RedisBus.client access, decoded raw stream fields, and supplied transcript_text expected by Interview.",
+      "local_evidence": "runs/20261119T025448Z-d5423b-mission_controller-local/result.json",
+      "aws_evidence": "runs/20261119T025531Z-mission_controller-aws/verification.json",
+      "aws_task_status": "STOPPED"
+    },
+    {
+      "name": "cluemeister",
+      "status": "pending_by_user_request_missing_probability_knowledge_graph",
+      "dependencies": [
+        "Redis",
+        "agent outputs",
+        "NetworkX in-memory knowledge graph",
+        "probability_kg.json for verification features",
+        "Gemini API key for live model test"
+      ],
+      "note": "The Dockerfile also references agents/MAKE2026/data/processed/probability_kg.json, absent from this checkout.",
+      "user_decision": "Leave ClueMeister pending."
+    },
+    {
+      "name": "command_agent",
+      "status": "pending_by_user_request_no_gemini_key",
+      "dependencies": [
+        "Gemini API key",
+        "HTTP endpoints of specialist agents"
+      ],
+      "user_decision": "No key yet; leave those agents pending."
+    },
+    {
+      "name": "api_gateway",
+      "status": "pending_command_agent_full_integration",
+      "dependencies": [
+        "Redis",
+        "MinIO",
+        "Command Agent",
+        "specialist agents"
+      ]
+    }
+  ],
+  "work_status": "available_agent_component_tests_complete_remaining_deferred",
+  "resume_point": "Photo Analysis passed locally and on AWS. History and Command await a Gemini key; ClueMeister awaits probability_kg.json; API Gateway awaits Command integration."
+}

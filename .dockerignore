@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+**/.env
+**/.env.*
+*.env
+**/*.env
+**/node_modules
+**/.venv
+**/venv
+**/__pycache__
+.hf_cache
+.pytest_cache
+logs
+aws/migration/runs

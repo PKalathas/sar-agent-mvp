@@ -1,0 +1,6 @@
+**
+!agents/
+!agents/mission_controller/
+!agents/mission_controller/**
+**/.env*
+**/*.env
